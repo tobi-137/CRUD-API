@@ -15,17 +15,17 @@ In-memory storage for tasks. In a real application, this would be replaced with 
 tasks = [
     {
         "id": 1,
-        "title": "First task",
+        "title": "Eat breakfast",
         "done": False
     },
     {
         "id": 2,
-        "title": "Second task",
+        "title": "Feed dawgs",
         "done": False
     },
     {
         "id": 3,
-        "title": "Third task",
+        "title": "Game all day",
         "done": False
     }
 ]
@@ -60,15 +60,25 @@ Stage 2: Implement the GET endpoint for retrieving the list of tasks and a speci
 EXTRA: Filtering with query parameters for retrieving tasks based on their completion status.
 '''
 
+'''
+EXTRA: Searching for tasks based on their title using query parameters.
+'''
+
 @app.get(
         "/tasks",
         summary="Retrieve the list of tasks",
         description="Retrieve the list of tasks. Returns an empty list if no tasks are found.")
-async def get_task(done: Optional[bool] = None):
-    if done is None:
+async def get_task(done: Optional[bool] = None, search: Optional[str] = None):
+    if done is None and search is None:
         return tasks
 
-    filtered_tasks = [task for task in tasks if task.get("done") == done]
+    filtered_tasks = tasks
+    if done is not None:
+        filtered_tasks = [task for task in filtered_tasks if task.get("done") == done]
+
+    if search is not None:
+        filtered_tasks = [task for task in filtered_tasks if search.lower() in task.get("title", "").lower()]
+
     return filtered_tasks
 
 @app.get(
