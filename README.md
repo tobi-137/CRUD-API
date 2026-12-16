@@ -214,3 +214,7 @@ Restores the three seed example tasks. Useful for demos and testing.
 ```bash
 curl -X POST http://localhost:8000/reset
 ```
+
+### Data Mortality
+
+Data isn't stored in a persistent database such as SQL and is instead only stored in the server RAM. That is why everytime the server is reloaded, every new data that was uploaded and all of the existing data that was updated is erased from existence being replaced by the initially seeded tasks.
