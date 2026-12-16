@@ -221,4 +221,4 @@ async def reset_tasks():
             "done": False
         }
     ]
-    return {"message": "Task list has been reset to its initial state."}
+    return tasks
