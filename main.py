@@ -3,7 +3,10 @@ from fastapi.responses import JSONResponse
 from typing import Optional
 from pydantic import BaseModel
 
-app = FastAPI()
+app = FastAPI(
+    title="Simple CRUD API",
+    description="A simple CRUD API for managing tasks."
+)
 
 '''
 In-memory storage for tasks. In a real application, this would be replaced with a database or other persistent storage.
@@ -35,10 +38,13 @@ class UpdateTask(BaseModel):
     done: Optional[bool] = None
 
 '''
-Stage 1: Implement the GET endpoints for retrieving tasks and health check.
+Stage 1: Implement the GET endpoints for root and health check.
 '''
 
-@app.get("/")
+@app.get(
+        "/",
+        summary="Root endpoint",
+        description="Returns the name of the API along with available endpoints.")
 async def root():
     return { "name": "Task API", "version": "1.0", "endpoints": ["/tasks"] }
 
@@ -50,12 +56,18 @@ async def health_check():
 Stage 2: Implement the GET endpoint for retrieving the list of tasks and a specific task by ID.
 '''
 
-@app.get("/tasks")
+@app.get(
+        "/tasks",
+        summary="Retrieve the list of tasks",
+        description="Retrieve the list of tasks. Returns an empty list if no tasks are found.")
 async def get_task():
     return tasks
 
-@app.get("/tasks/{id}")
-async def get_task(id: int = Path(..., description="The ID of the task to retrieve")):
+@app.get(
+        "/tasks/{id}",
+        summary="Retrieve a specific task",
+        description="Retrieve a specific task by its ID.")
+async def get_task(id: int):
     task = next((task for task in tasks if task.get("id") == id), None)
 
     if task is None:
@@ -70,7 +82,12 @@ async def get_task(id: int = Path(..., description="The ID of the task to retrie
 Stage 3: Implement the POST endpoint for creating a new task.
 '''
 
-@app.post("/tasks", status_code=201)
+@app.post(
+        "/tasks",
+        status_code=201,
+        summary="Create a new task",
+        description="Create a new task with the provided details."
+    )
 async def create_task(*, newTask: CreateTask):
     title = newTask.title.strip() if newTask.title else None
 
@@ -96,7 +113,12 @@ async def create_task(*, newTask: CreateTask):
 Stage 4: Implement the PUT endpoint for updating an existing id's details or status and the DELETE endpoint for deleting a task by ID.
 '''
 
-@app.put("/tasks/{id}", status_code=200)
+@app.put(
+    "/tasks/{id}",
+    status_code=200,
+    summary="Update an existing task",
+    description="Update an existing task with the provided details."
+)
 async def update_task(id: int, updatedTask: UpdateTask):
     task = next((task for task in tasks if task.get("id") == id), None)
 
@@ -120,7 +142,12 @@ async def update_task(id: int, updatedTask: UpdateTask):
 
     return task
 
-@app.delete("/tasks/{id}", status_code=204)
+@app.delete(
+    "/tasks/{id}",
+    status_code=204,
+    summary="Delete a task",
+    description="Delete a task by its ID."
+)
 async def delete_task(id: int):
     task = next((task for task in tasks if task.get("id") == id), None)
 
