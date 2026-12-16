@@ -56,12 +56,20 @@ async def health_check():
 Stage 2: Implement the GET endpoint for retrieving the list of tasks and a specific task by ID.
 '''
 
+'''
+EXTRA: Filtering with query parameters for retrieving tasks based on their completion status.
+'''
+
 @app.get(
         "/tasks",
         summary="Retrieve the list of tasks",
         description="Retrieve the list of tasks. Returns an empty list if no tasks are found.")
-async def get_task():
-    return tasks
+async def get_task(done: Optional[bool] = None):
+    if done is None:
+        return tasks
+
+    filtered_tasks = [task for task in tasks if task.get("done") == done]
+    return filtered_tasks
 
 @app.get(
         "/tasks/{id}",
