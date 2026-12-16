@@ -178,7 +178,7 @@ async def delete_task(id: int):
     tasks.remove(task)
 
 '''
-
+EXTRA: Implement an endpoint to retrieve statistics about tasks, including counts of completed and pending tasks.
 '''
 
 @app.get(
@@ -196,3 +196,29 @@ async def get_task_stats():
         "done": completed_tasks,
         "open": pending_tasks
     }
+
+@app.get(
+        "/reset",
+        summary="Reset the task list to its initial state",
+        description="Reset the task list to its initial state with predefined tasks."
+)
+async def reset_tasks():
+    global tasks
+    tasks = [
+        {
+            "id": 1,
+            "title": "Eat breakfast",
+            "done": False
+        },
+        {
+            "id": 2,
+            "title": "Feed dawgs",
+            "done": False
+        },
+        {
+            "id": 3,
+            "title": "Game all day",
+            "done": False
+        }
+    ]
+    return {"message": "Task list has been reset to its initial state."}
