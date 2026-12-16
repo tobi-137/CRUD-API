@@ -176,3 +176,23 @@ async def delete_task(id: int):
             )
 
     tasks.remove(task)
+
+'''
+
+'''
+
+@app.get(
+        "/stats",
+        summary="Retrieve task statistics based on completion status",
+        description="Retrieve statistics about tasks, including counts of completed and pending tasks."
+)
+async def get_task_stats():
+    total_tasks = len(tasks)
+    completed_tasks = len([task for task in tasks if task.get("done")])
+    pending_tasks = len([task for task in tasks if not task.get("done")])
+
+    return {
+        "total": total_tasks,
+        "done": completed_tasks,
+        "open": pending_tasks
+    }
