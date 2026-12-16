@@ -27,8 +27,12 @@ tasks = [
     }
 ]
 
-class createTask(BaseModel):
+class CreateTask(BaseModel):
     title: Optional[str] = None
+
+class UpdateTask(BaseModel):
+    title: Optional[str] = None
+    done: Optional[bool] = None
 
 '''
 Stage 1: Implement the GET endpoints for retrieving tasks and health check.
@@ -67,7 +71,7 @@ Stage 3: Implement the POST endpoint for creating a new task.
 '''
 
 @app.post("/tasks", status_code=201)
-async def create_task(*, newTask: createTask):
+async def create_task(*, newTask: CreateTask):
     title = newTask.title.strip() if newTask.title else None
 
     if not newTask.title:
@@ -88,3 +92,42 @@ async def create_task(*, newTask: createTask):
 
     return new_task
 
+'''
+Stage 4: Implement the PUT endpoint for updating an existing id's details or status and the DELETE endpoint for deleting a task by ID.
+'''
+
+@app.put("/tasks/{id}", status_code=200)
+async def update_task(id: int, updatedTask: UpdateTask):
+    task = next((task for task in tasks if task.get("id") == id), None)
+
+    if task is None:
+        return JSONResponse(
+            status_code=404, 
+            content={"error": f"Task {id} not found"}
+            )
+
+    updatedTask.title = updatedTask.title.strip() if updatedTask.title else None
+
+    if updatedTask.title is None or updatedTask.done is None:
+        return JSONResponse(
+            status_code=400, 
+            content={"error": "Request body must include title and/or done"}
+            )
+
+    
+    task["title"] = updatedTask.title.strip()
+    task["done"] = updatedTask.done
+
+    return task
+
+@app.delete("/tasks/{id}", status_code=204)
+async def delete_task(id: int):
+    task = next((task for task in tasks if task.get("id") == id), None)
+
+    if task is None:
+        return JSONResponse(
+            status_code=404, 
+            content={"error": f"Task {id} not found"}
+            )
+
+    tasks.remove(task)
