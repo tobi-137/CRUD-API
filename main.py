@@ -42,13 +42,18 @@ Stage 1: Implement the GET endpoints for root and health check.
 '''
 
 @app.get(
-        "/",
-        summary="Root endpoint",
-        description="Returns the name of the API along with available endpoints.")
+    "/",
+    summary="Root endpoint",
+    description="Returns the name of the API along with available endpoints."
+)
 async def root():
-    return { "name": "Task API", "version": "1.0", "endpoints": ["/tasks"] }
+    return { "name": "Task API", "version": "1.0", "endpoints": ["/health", "/tasks", "/stats", "/reset"] }
 
-@app.get("/health")
+@app.get(
+    "/health",
+    summary="Health check endpoint",
+    description="Returns the health status of the API."
+)
 async def health_check():
     return { "status": "ok" }
 
@@ -65,9 +70,10 @@ EXTRA: Searching for tasks based on their title using query parameters.
 '''
 
 @app.get(
-        "/tasks",
-        summary="Retrieve the list of tasks",
-        description="Retrieve the list of tasks. Returns an empty list if no tasks are found.")
+    "/tasks",
+    summary="Retrieve the list of tasks",
+    description="Retrieve the list of tasks. Returns an empty list if no tasks are found."
+)
 async def get_task(done: Optional[bool] = None, search: Optional[str] = None):
     if done is None and search is None:
         return tasks
@@ -82,9 +88,10 @@ async def get_task(done: Optional[bool] = None, search: Optional[str] = None):
     return filtered_tasks
 
 @app.get(
-        "/tasks/{id}",
-        summary="Retrieve a specific task",
-        description="Retrieve a specific task by its ID.")
+    "/tasks/{id}",
+    summary="Retrieve a specific task",
+    description="Retrieve a specific task by its ID."
+)
 async def get_task(id: int):
     task = next((task for task in tasks if task.get("id") == id), None)
 
@@ -92,7 +99,7 @@ async def get_task(id: int):
         return JSONResponse(
             status_code=404, 
             content={"error": f"Task {id} not found"}
-            )
+        )
 
     return task
 
@@ -101,11 +108,11 @@ Stage 3: Implement the POST endpoint for creating a new task.
 '''
 
 @app.post(
-        "/tasks",
-        status_code=201,
-        summary="Create a new task",
-        description="Create a new task with the provided details."
-    )
+    "/tasks",
+    status_code=201,
+    summary="Create a new task",
+    description="Create a new task with the provided details."
+)
 async def create_task(*, newTask: CreateTask):
     title = newTask.title.strip() if newTask.title else None
 
@@ -113,7 +120,7 @@ async def create_task(*, newTask: CreateTask):
         return JSONResponse(
             status_code=400, 
             content={"error": "Title is required and cannot be empty"}
-            )
+        )
 
     id = len(tasks) + 1
     done = False
@@ -144,19 +151,22 @@ async def update_task(id: int, updatedTask: UpdateTask):
         return JSONResponse(
             status_code=404, 
             content={"error": f"Task {id} not found"}
-            )
-
+        )
+    
     updatedTask.title = updatedTask.title.strip() if updatedTask.title else None
 
-    if updatedTask.title is None or updatedTask.done is None:
+    if updatedTask.title is None and updatedTask.done is None:
+        print(updatedTask.title, updatedTask.done)
         return JSONResponse(
             status_code=400, 
             content={"error": "Request body must include title and/or done"}
-            )
+        )
 
-    
-    task["title"] = updatedTask.title.strip()
-    task["done"] = updatedTask.done
+    if updatedTask.title is not None:
+        task["title"] = updatedTask.title.strip()
+        
+    if updatedTask.done is not None:
+        task["done"] = updatedTask.done 
 
     return task
 
@@ -173,7 +183,7 @@ async def delete_task(id: int):
         return JSONResponse(
             status_code=404, 
             content={"error": f"Task {id} not found"}
-            )
+        )
 
     tasks.remove(task)
 
