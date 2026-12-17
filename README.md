@@ -7,13 +7,13 @@ A simple FastAPI CRUD API for managing tasks.
 Install dependencies:
 
 ```bash
-npm install
+pip install "fastapi[standard]"
 ```
 
 Start the server:
 
 ```bash
-pip install "fastapi[standard]"
+fastapi dev
 ```
 
 The API runs at `http://localhost:8000`.

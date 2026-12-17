@@ -207,7 +207,11 @@ async def get_task_stats():
         "open": pending_tasks
     }
 
-@app.get(
+'''
+EXTRA: Implement an endpoint to reset the task list.
+'''
+
+@app.post(
         "/reset",
         summary="Reset the task list to its initial state",
         description="Reset the task list to its initial state with predefined tasks."
